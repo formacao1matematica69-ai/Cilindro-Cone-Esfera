@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Desafio dos Sólidos Geométricos</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+    min-height:100vh;
+    background:linear-gradient(135deg,#0b132b,#1c2541,#3a506b);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+}
+
+.game{
+    width:100%;
+    max-width:900px;
+    background:#ffffff;
+    border-radius:25px;
+    overflow:hidden;
+    box-shadow:0 20px 50px rgba(0,0,0,0.4);
+}
+
+.topo{
+    background:linear-gradient(135deg,#1d3557,#457b9d);
+    color:white;
+    padding:28px;
+    text-align:center;
+}
+
+.topo h1{
+    font-size:2em;
+    margin-bottom:8px;
+}
+
+.topo p{
+    opacity:0.95;
+}
+
+.status{
+    display:flex;
+    justify-content:space-around;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
+    padding:16px;
+    background:#edf6f9;
+    color:#1d3557;
+    font-weight:bold;
+}
+
+.conteudo{
+    padding:30px;
+}
+
+.tela{
+    display:none;
+}
+
+.tela.ativa{
+    display:block;
+}
+
+/* TELA INICIAL */
+
+.boas-vindas{
+    text-align:center;
+}
+
+.boas-vindas h2{
+    color:#1d3557;
+    margin-bottom:20px;
+}
+
+.boas-vindas p{
+    line-height:1.6;
+    margin-bottom:15px;
+    color:#555;
+}
+
+.formulas{
+    background:#f1f8fa;
+    padding:18px;
+    border-radius:15px;
+    margin:20px auto;
+    max-width:650px;
+    text-align:left;
+    line-height:1.8;
+}
+
+.formulas strong{
+    color:#1d3557;
+}
+
+.niveis{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:15px;
+    margin-top:25px;
+}
+
+.card-nivel{
+    border:none;
+    color:white;
+    padding:22px;
+    border-radius:18px;
+    font-size:1em;
+    font-weight:bold;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.card-nivel:hover:not(:disabled){
+    transform:translateY(-6px) scale(1.02);
+}
+
+.facil{
+    background:linear-gradient(135deg,#2a9d8f,#52b788);
+}
+
+.medio{
+    background:linear-gradient(135deg,#f4a261,#ffb703);
+}
+
+.dificil{
+    background:linear-gradient(135deg,#e63946,#9d0208);
+}
+
+.bloqueado{
+    opacity:0.45;
+    cursor:not-allowed;
+}
+
+/* QUIZ */
+
+.nivel-atual{
+    text-align:center;
+    font-weight:bold;
+    color:#1d3557;
+    font-size:1.2em;
+    margin-bottom:15px;
+}
+
+.progresso-box{
+    width:100%;
+    height:20px;
+    background:#d9e4e8;
+    border-radius:20px;
+    overflow:hidden;
+    margin-bottom:25px;
+}
+
+.progresso{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,#52b788,#ffb703,#e63946);
+    transition:width 0.5s;
+}
+
+.questao{
+    background:#f8fafc;
+    border-left:7px solid #457b9d;
+    padding:25px;
+    border-radius:18px;
+    font-size:1.1em;
+    line-height:1.6;
+    margin-bottom:20px;
+}
+
+.alternativas{
+    display:grid;
+    gap:12px;
+}
+
+.alternativa{
+    padding:16px;
+    border:2px solid #dce6ea;
+    background:white;
+    border-radius:12px;
+    cursor:pointer;
+    text-align:left;
+    font-size:1em;
+    transition:0.2s;
+}
+
+.alternativa:hover:not(:disabled){
+    border-color:#457b9d;
+    background:#eef7fa;
+    transform:scale(1.01);
+}
+
+.alternativa:disabled{
+    cursor:default;
+}
+
+.correta{
+    background:#d8f3dc !important;
+    border-color:#2a9d8f !important;
+}
+
+.errada{
+    background:#ffe5e5 !important;
+    border-color:#e63946 !important;
+}
+
+.feedback{
+    display:none;
+    margin-top:20px;
+    padding:16px;
+    border-radius:12px;
+    line-height:1.5;
+    font-weight:bold;
+}
+
+.feedback.certo{
+    display:block;
+    background:#d8f3dc;
+    color:#166534;
+}
+
+.feedback.erro{
+    display:block;
+    background:#ffe5e5;
+    color:#9b2226;
+}
+
+.botao{
+    display:block;
+    margin:25px auto 0;
+    border:none;
+    padding:15px 35px;
+    border-radius:30px;
+    background:linear-gradient(135deg,#1d3557,#457b9d);
+    color:white;
+    font-size:1em;
+    font-weight:bold;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.botao:hover:not(:disabled){
+    transform:scale(1.05);
+}
+
+.botao:disabled{
+    opacity:0.5;
+    cursor:not-allowed;
+}
+
+/* RESULTADO */
+
+.resultado{
+    text-align:center;
+}
+
+.trofeu{
+    font-size:5em;
+    margin-bottom:15px;
+}
+
+.resultado h2{
+    color:#1d3557;
+    margin-bottom:20px;
+}
+
+.resultado-final{
+    line-height:1.8;
+    font-size:1.1em;
+}
+
+.footer{
+    text-align:center;
+    padding:15px;
+    background:#edf6f9;
+    color:#607078;
+    font-size:0.85em;
+}
+
+@media(max-width:600px){
+
+    .conteudo{
+        padding:20px;
+    }
+
+    .topo h1{
+        font-size:1.5em;
+    }
+
+    .questao{
+        padding:18px;
+        font-size:1em;
+    }
+
+}
+</style>
+</head>
+
+<body>
+
+<div class="game">
+
+    <div class="topo">
+        <h1>🔵 DESAFIO DOS SÓLIDOS GEOMÉTRICOS</h1>
+        <p>Cilindro, Cone e Esfera — Resolva os problemas e avance pelos níveis!</p>
+    </div>
+
+    <div class="status">
+        <div>⭐ Pontos: <span id="pontos">0</span></div>
+        <div>❤️ Vidas: <span id="vidas">3</span></div>
+        <div>📌 Questão: <span id="numeroQuestao">0</span>/15</div>
+    </div>
+
+    <div class="conteudo">
+
+        <!-- INÍCIO -->
+
+        <div id="inicio" class="tela ativa">
+
+            <div class="boas-vindas">
+
+                <h2>Prepare-se para o desafio!</h2>
+
+                <p>
+                    Você enfrentará 15 problemas envolvendo volumes e situações
+                    do cotidiano com cilindros, cones e esferas.
+                </p>
+
+                <div class="formulas">
+                    <strong>📐 Fórmulas importantes:</strong><br>
+                    🔵 Cilindro: V = πr²h<br>
+                    🔺 Cone: V = (πr²h)/3<br>
+                    ⚪ Esfera: V = (4πr³)/3
+                </div>
+
+                <p>
+                    Conclua cada nível para desbloquear o próximo!
+                </p>
+
+                <div class="niveis">
+
+                    <button class="card-nivel facil"
+                    onclick="iniciarNivel('facil')">
+                        🟢 NÍVEL FÁCIL<br><br>
+                        5 desafios
+                    </button>
+
+                    <button id="botaoMedio"
+                    class="card-nivel medio bloqueado"
+                    disabled>
+                        🟡 NÍVEL MÉDIO<br><br>
+                        Bloqueado
+                    </button>
+
+                    <button id="botaoDificil"
+                    class="card-nivel dificil bloqueado"
+                    disabled>
+                        🔴 NÍVEL DIFÍCIL<br><br>
+                        Bloqueado
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- QUIZ -->
+
+        <div id="quiz" class="tela">
+
+            <div class="nivel-atual" id="nomeNivel"></div>
+
+            <div class="progresso-box">
+                <div class="progresso" id="barraProgresso"></div>
+            </div>
+
+            <div class="questao" id="textoQuestao"></div>
+
+            <div class="alternativas" id="alternativas"></div>
+
+            <div class="feedback" id="feedback"></div>
+
+            <button class="botao"
+            id="proxima"
+            onclick="proximaQuestao()"
+            disabled>
+                Próxima questão ➜
+            </button>
+
+        </div>
+
+        <!-- RESULTADO -->
+
+        <div id="final" class="tela">
+
+            <div class="resultado">
+
+                <div class="trofeu" id="trofeu">🏆</div>
+
+                <h2 id="tituloFinal"></h2>
+
+                <div class="resultado-final"
+                id="mensagemFinal"></div>
+
+                <button class="botao"
+                onclick="voltarInicio()">
+                    🔄 Jogar novamente
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="footer">
+        Jogo Educativo — Geometria Espacial: Cilindro, Cone e Esfera
+    </div>
+
+</div>
+
+
+<script>
+
+/* =========================
+   BANCO DE QUESTÕES
+========================= */
+
+const perguntas = {
+
+facil: [
+
+{
+pergunta:
+"1. Uma lata possui formato cilíndrico, com raio da base igual a 3 cm e altura de 10 cm. Considerando π = 3, qual é o volume da lata?",
+
+alternativas:[
+"270 cm³",
+"90 cm³",
+"30 cm³"
+],
+
+correta:0,
+
+explicacao:
+"Usamos V = πr²h. Assim: V = 3 · 3² · 10 = 3 · 9 · 10 = 270 cm³."
+},
+
+{
+pergunta:
+"2. Um cone possui raio da base de 3 cm e altura de 9 cm. Considerando π = 3, qual é o seu volume?",
+
+alternativas:[
+"81 cm³",
+"243 cm³",
+"27 cm³"
+],
+
+correta:0,
+
+explicacao:
+"No cone, V = (πr²h)/3. Então: V = (3 · 9 · 9)/3 = 81 cm³."
+},
+
+{
+pergunta:
+"3. Uma esfera possui raio de 3 cm. Considerando π = 3, qual é aproximadamente o seu volume?",
+
+alternativas:[
+"108 cm³",
+"27 cm³",
+"81 cm³"
+],
+
+correta:0,
+
+explicacao:
+"V = (4πr³)/3. Assim: V = (4 · 3 · 27)/3 = 108 cm³."
+},
+
+{
+pergunta:
+"4. Uma caixa d'água cilíndrica tem raio de 2 m e altura de 5 m. Considerando π = 3, qual é sua capacidade?",
+
+alternativas:[
+"60 m³",
+"30 m³",
+"20 m³"
+],
+
+correta:0,
+
+explicacao:
+"V = πr²h = 3 · 2² · 5 = 3 · 4 · 5 = 60 m³."
+},
+
+{
+pergunta:
+"5. Um sorvete possui formato de cone com raio de 2 cm e altura de 6 cm. Considerando π = 3, qual é o volume aproximado da parte em forma de cone?",
+
+alternativas:[
+"24 cm³",
+"72 cm³",
+"12 cm³"
+],
+
+correta:0,
+
+explicacao:
+"V = (πr²h)/3 = (3 · 4 · 6)/3 = 24 cm³."
+}
+
+],
+
+
+medio: [
+
+{
+pergunta:
+"6. Um reservatório cilíndrico possui raio de 5 m e altura de 4 m. Considerando π = 3, qual é o volume do reservatório?",
+
+alternativas:[
+"300 m³",
+"100 m³",
+"75 m³"
+],
+
+correta:0,
+
+explicacao:
+"V = πr²h = 3 · 5² · 4 = 3 · 25 · 4 = 300 m³."
+},
+
+{
+pergunta:
+"7. Um cone e um cilindro possuem o mesmo raio da base e a mesma altura. Qual é a relação entre seus volumes?",
+
+alternativas:[
+"O volume do cone é um terço do volume do cilindro.",
+"Os dois possuem o mesmo volume.",
+"O volume do cone é o triplo do cilindro."
+],
+
+correta:0,
+
+explicacao:
+"Com mesma base e mesma altura, Vcone = Vcilindro/3. Portanto, o cone ocupa um terço do volume do cilindro."
+},
+
+{
+pergunta:
+"8. Uma esfera tem raio de 6 cm. Considerando π = 3, qual é o seu volume?",
+
+alternativas:[
+"864 cm³",
+"216 cm³",
+"432 cm³"
+],
+
+correta:0,
+
+explicacao:
+"V = (4πr³)/3 = (4 · 3 · 216)/3 = 864 cm³."
+},
+
+{
+pergunta:
+"9. Uma fábrica utiliza recipientes cilíndricos com raio de 4 cm e altura de 15 cm. Considerando π = 3, qual é a capacidade de cada recipiente?",
+
+alternativas:[
+"720 cm³",
+"180 cm³",
+"360 cm³"
+],
+
+correta:0,
+
+explicacao:
+"V = πr²h = 3 · 16 · 15 = 720 cm³."
+},
+
+{
+pergunta:
+"10. Um cone possui volume de 100π cm³ e raio da base igual a 5 cm. Qual é a altura do cone?",
+
+alternativas:[
+"12 cm",
+"4 cm",
+"20 cm"
+],
+
+correta:0,
+
+explicacao:
+"V = πr²h/3. Então 100π = π · 25 · h/3. Simplificando: 100 = 25h/3. Logo, h = 12 cm."
+}
+
+],
+
+
+dificil: [
+
+{
+pergunta:
+"11. Um cilindro possui volume de 192π cm³ e altura de 12 cm. Qual é o raio da base?",
+
+alternativas:[
+"4 cm",
+"8 cm",
+"16 cm"
+],
+
+correta:0,
+
+explicacao:
+"V = πr²h. Então 192π = πr² · 12. Logo, r² = 16 e r = 4 cm."
+},
+
+{
+pergunta:
+"12. Um reservatório cilíndrico possui raio de 3 m e altura de 10 m. Ele está preenchido com água até 80% de sua capacidade. Considerando π = 3, quantos metros cúbicos de água existem no reservatório?",
+
+alternativas:[
+"216 m³",
+"270 m³",
+"180 m³"
+],
+
+correta:0,
+
+explicacao:
+"O volume total é V = 3 · 9 · 10 = 270 m³. Como está com 80%: 270 · 0,8 = 216 m³."
+},
+
+{
+pergunta:
+"13. Uma esfera possui raio duas vezes maior que outra esfera. Comparando seus volumes, quantas vezes maior será o volume da esfera maior?",
+
+alternativas:[
+"8 vezes",
+"4 vezes",
+"2 vezes"
+],
+
+correta:0,
+
+explicacao:
+"O volume da esfera depende de r³. Se o raio dobra, o volume fica 2³ = 8 vezes maior."
+},
+
+{
+pergunta:
+"14. Um cone tem raio de 6 cm e altura de 12 cm. Um cilindro possui o mesmo raio e a mesma altura. Considerando π = 3, qual é a diferença entre os volumes do cilindro e do cone?",
+
+alternativas:[
+"864 cm³",
+"432 cm³",
+"1296 cm³"
+],
+
+correta:0,
+
+explicacao:
+"Cilindro: V = 3 · 36 · 12 = 1296 cm³. Cone: 1296/3 = 432 cm³. Diferença: 1296 - 432 = 864 cm³."
+},
+
+{
+pergunta:
+"15. Um tanque cilíndrico tem raio de 2 m e altura de 9 m. A água retirada é colocada em recipientes cônicos de raio 2 m e altura 3 m. Considerando π = 3, quantos cones completamente cheios podem ser preenchidos com a água do cilindro?",
+
+alternativas:[
+"9 cones",
+"3 cones",
+"27 cones"
+],
+
+correta:0,
+
+explicacao:
+"Volume do cilindro: V = 3 · 4 · 9 = 108 m³. Volume de cada cone: V = (3 · 4 · 3)/3 = 12 m³. Então 108/12 = 9 cones."
+}
+
+]
+
+};
+
+
+/* =========================
+   VARIÁVEIS DO JOGO
+========================= */
+
+let nivelAtual = "";
+let indice = 0;
+let pontos = 0;
+let vidas = 3;
+let respondeu = false;
+
+
+/* =========================
+   INICIAR NÍVEL
+========================= */
+
+function iniciarNivel(nivel){
+
+    nivelAtual = nivel;
+    indice = 0;
+    respondeu = false;
+
+    document.getElementById("inicio").classList.remove("ativa");
+    document.getElementById("final").classList.remove("ativa");
+    document.getElementById("quiz").classList.add("ativa");
+
+    if(nivel === "facil"){
+        document.getElementById("nomeNivel").innerHTML =
+        "🟢 NÍVEL FÁCIL — Aplicando as fórmulas";
+    }
+
+    if(nivel === "medio"){
+        document.getElementById("nomeNivel").innerHTML =
+        "🟡 NÍVEL MÉDIO — Problemas contextualizados";
+    }
+
+    if(nivel === "dificil"){
+        document.getElementById("nomeNivel").innerHTML =
+        "🔴 NÍVEL DIFÍCIL — Grandes desafios geométricos";
+    }
+
+    mostrarQuestao();
+}
+
+
+/* =========================
+   MOSTRAR QUESTÃO
+========================= */
+
+function mostrarQuestao(){
+
+    respondeu = false;
+
+    const questao = perguntas[nivelAtual][indice];
+
+    document.getElementById("textoQuestao").innerHTML =
+    questao.pergunta;
+
+    let numero;
+
+    if(nivelAtual === "facil"){
+        numero = indice + 1;
+    }
+
+    if(nivelAtual === "medio"){
+        numero = indice + 6;
+    }
+
+    if(nivelAtual === "dificil"){
+        numero = indice + 11;
+    }
+
+    document.getElementById("numeroQuestao").innerText = numero;
+
+
+    let progresso;
+
+    if(nivelAtual === "facil"){
+        progresso = ((indice) / 5) * 33.33;
+    }
+
+    if(nivelAtual === "medio"){
+        progresso = 33.33 + ((indice) / 5) * 33.33;
+    }
+
+    if(nivelAtual === "dificil"){
+        progresso = 66.66 + ((indice) / 5) * 33.34;
+    }
+
+    document.getElementById("barraProgresso").style.width =
+    progresso + "%";
+
+
+    const areaAlternativas =
+    document.getElementById("alternativas");
+
+    areaAlternativas.innerHTML = "";
+
+    const letras = ["A","B","C"];
+
+    questao.alternativas.forEach(function(alternativa,i){
+
+        const botao = document.createElement("button");
+
+        botao.className = "alternativa";
+
+        botao.innerHTML =
+        "<strong>" + letras[i] + ")</strong> " + alternativa;
+
+        botao.onclick = function(){
+            verificarResposta(i);
+        };
+
+        areaAlternativas.appendChild(botao);
+
+    });
+
+
+    const feedback =
+    document.getElementById("feedback");
+
+    feedback.style.display = "none";
+    feedback.className = "feedback";
+    feedback.innerHTML = "";
+
+    document.getElementById("proxima").disabled = true;
+}
+
+
+/* =========================
+   VERIFICAR RESPOSTA
+========================= */
+
+function verificarResposta(resposta){
+
+    if(respondeu){
+        return;
+    }
+
+    respondeu = true;
+
+    const questao = perguntas[nivelAtual][indice];
+
+    const botoes =
+    document.querySelectorAll(".alternativa");
+
+    botoes.forEach(function(botao,i){
+
+        botao.disabled = true;
+
+        if(i === questao.correta){
+            botao.classList.add("correta");
+        }
+
+    });
+
+
+    const feedback =
+    document.getElementById("feedback");
+
+
+    if(resposta === questao.correta){
+
+        pontos += 10;
+
+        document.getElementById("pontos").innerText =
+        pontos;
+
+        feedback.className =
+        "feedback certo";
+
+        feedback.innerHTML =
+        "🎉 <strong>Resposta correta!</strong><br><br>" +
+        questao.explicacao;
+
+    }
+
+    else{
+
+        vidas--;
+
+        document.getElementById("vidas").innerText =
+        vidas;
+
+        botoes[resposta].classList.add("errada");
+
+        feedback.className =
+        "feedback erro";
+
+        feedback.innerHTML =
+        "❌ <strong>Resposta incorreta!</strong><br><br>" +
+        questao.explicacao;
+
+    }
+
+    document.getElementById("proxima").disabled = false;
+
+    if(vidas <= 0){
+
+        setTimeout(function(){
+            finalizarJogo(false);
+        },2500);
+
+    }
+
+}
+
+
+/* =========================
+   PRÓXIMA QUESTÃO
+========================= */
+
+function proximaQuestao(){
+
+    indice++;
+
+    if(indice < 5){
+
+        mostrarQuestao();
+
+    }
+
+    else{
+
+        finalizarNivel();
+
+    }
+
+}
+
+
+/* =========================
+   FINALIZAR NÍVEL
+========================= */
+
+function finalizarNivel(){
+
+    document.getElementById("quiz").classList.remove("ativa");
+    document.getElementById("inicio").classList.add("ativa");
+
+
+    if(nivelAtual === "facil"){
+
+        const medio =
+        document.getElementById("botaoMedio");
+
+        medio.disabled = false;
+
+        medio.classList.remove("bloqueado");
+
+        medio.innerHTML =
+        "🟡 NÍVEL MÉDIO<br><br>5 desafios";
+
+        medio.onclick = function(){
+            iniciarNivel("medio");
+        };
+
+        alert(
+        "🎉 PARABÉNS! Você concluiu o Nível Fácil!\n\n" +
+        "O Nível Médio foi desbloqueado."
+        );
+
+    }
+
+
+    else if(nivelAtual === "medio"){
+
+        const dificil =
+        document.getElementById("botaoDificil");
+
+        dificil.disabled = false;
+
+        dificil.classList.remove("bloqueado");
+
+        dificil.innerHTML =
+        "🔴 NÍVEL DIFÍCIL<br><br>5 desafios";
+
+        dificil.onclick = function(){
+            iniciarNivel("dificil");
+        };
+
+        alert(
+        "🔥 EXCELENTE!\n\n" +
+        "Você concluiu o Nível Médio.\n" +
+        "Agora chegou a hora do Nível Difícil!"
+        );
+
+    }
+
+
+    else{
+
+        finalizarJogo(true);
+
+    }
+
+}
+
+
+/* =========================
+   FINAL DO JOGO
+========================= */
+
+function finalizarJogo(vitoria){
+
+    document.getElementById("quiz").classList.remove("ativa");
+    document.getElementById("inicio").classList.remove("ativa");
+    document.getElementById("final").classList.add("ativa");
+
+
+    if(vitoria){
+
+        document.getElementById("trofeu").innerHTML =
+        "🏆";
+
+        document.getElementById("tituloFinal").innerHTML =
+        "MISSÃO CONCLUÍDA!";
+
+        document.getElementById("mensagemFinal").innerHTML =
+        "🎉 Você venceu todos os desafios sobre cilindro, cone e esfera!<br><br>" +
+        "<strong>⭐ Pontuação final: " + pontos + " pontos</strong><br><br>" +
+        "Você demonstrou habilidade para resolver problemas envolvendo " +
+        "volume, capacidade e comparação entre sólidos geométricos.";
+
+        document.getElementById("barraProgresso").style.width =
+        "100%";
+
+    }
+
+    else{
+
+        document.getElementById("trofeu").innerHTML =
+        "💪";
+
+        document.getElementById("tituloFinal").innerHTML =
+        "CONTINUE TENTANDO!";
+
+        document.getElementById("mensagemFinal").innerHTML =
+        "Suas vidas acabaram, mas cada erro é uma oportunidade de aprender.<br><br>" +
+        "<strong>⭐ Pontuação obtida: " + pontos + " pontos</strong><br><br>" +
+        "Revise as fórmulas e tente novamente!";
+
+    }
+
+}
+
+
+/* =========================
+   REINICIAR JOGO
+========================= */
+
+function voltarInicio(){
+
+    pontos = 0;
+    vidas = 3;
+    indice = 0;
+
+    document.getElementById("pontos").innerText = 0;
+
+    document.getElementById("vidas").innerText = 3;
+
+    document.getElementById("numeroQuestao").innerText = 0;
+
+    document.getElementById("barraProgresso").style.width =
+    "0%";
+
+
+    document.getElementById("final").classList.remove("ativa");
+
+    document.getElementById("inicio").classList.add("ativa");
+
+}
+
+</script>
+
+</body>
+</html>
